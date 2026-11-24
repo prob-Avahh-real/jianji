@@ -1,0 +1,565 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="theme-color" content="#e9eef3" />
+  <title>简记</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Ma+Shan+Zheng&family=Noto+Sans+SC:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --ink: #121a24;
+      --ink-soft: #3d4a5c;
+      --mist: #e9eef3;
+      --mist-deep: #d5dde6;
+      --paper: #f7f9fb;
+      --jade: #0e7c66;
+      --jade-deep: #0a5c4c;
+      --seal: #b83a2a;
+      --line: rgba(18, 26, 36, 0.08);
+      --shadow: 0 18px 40px rgba(18, 26, 36, 0.08);
+      --radius: 18px;
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+      --font-brand: "Ma Shan Zheng", "Songti SC", serif;
+      --font-ui: "Noto Sans SC", "PingFang SC", sans-serif;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      min-height: 100%;
+      font-family: var(--font-ui);
+      color: var(--ink);
+      background: var(--mist);
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background:
+        radial-gradient(120% 80% at 10% -10%, rgba(14, 124, 102, 0.12), transparent 55%),
+        radial-gradient(90% 60% at 100% 0%, rgba(184, 58, 42, 0.08), transparent 50%),
+        linear-gradient(180deg, #eef3f7 0%, var(--mist) 40%, #e4ebf1 100%);
+      overflow-x: hidden;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      opacity: 0.35;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.45'/%3E%3C/svg%3E");
+      mix-blend-mode: soft-light;
+      z-index: 0;
+    }
+
+    .app {
+      position: relative;
+      z-index: 1;
+      max-width: 560px;
+      margin: 0 auto;
+      min-height: 100dvh;
+      padding: calc(20px + var(--safe-top)) 20px calc(100px + var(--safe-bottom));
+    }
+
+    /* Hero / first viewport: brand + one line + capture */
+    .hero {
+      padding: 12px 0 28px;
+      opacity: 0;
+      transform: translateY(12px);
+      transition: opacity 0.7s ease, transform 0.7s ease;
+    }
+    body.ready .hero {
+      opacity: 1;
+      transform: none;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 8px;
+    }
+
+    .brand {
+      font-family: var(--font-brand);
+      font-size: clamp(3.2rem, 14vw, 4.4rem);
+      line-height: 1;
+      letter-spacing: 0.04em;
+      color: var(--ink);
+      animation: brandIn 0.9s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    @keyframes brandIn {
+      from { opacity: 0; transform: translateY(18px) scale(0.98); filter: blur(4px); }
+      to { opacity: 1; transform: none; filter: none; }
+    }
+
+    .wear-btn {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      border: 1px solid var(--line);
+      background: rgba(247, 249, 251, 0.7);
+      backdrop-filter: blur(8px);
+      color: var(--ink-soft);
+      font-size: 0.85rem;
+      cursor: pointer;
+      transition: transform 0.2s ease, background 0.2s ease, color 0.2s ease;
+    }
+    .wear-btn:active { transform: scale(0.94); }
+    .wear-btn.on {
+      background: var(--jade);
+      color: #fff;
+      border-color: transparent;
+    }
+
+    .tagline {
+      margin-top: 6px;
+      font-size: 1.05rem;
+      color: var(--ink-soft);
+      font-weight: 400;
+      letter-spacing: 0.02em;
+      animation: fadeUp 0.8s 0.15s ease both;
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: none; }
+    }
+
+    .quick-capture {
+      margin-top: 28px;
+      width: 100%;
+      text-align: left;
+      border: none;
+      border-radius: var(--radius);
+      padding: 22px 20px;
+      background:
+        linear-gradient(145deg, rgba(247, 249, 251, 0.95), rgba(233, 238, 243, 0.88));
+      box-shadow: var(--shadow);
+      cursor: pointer;
+      position: relative;
+      overflow: hidden;
+      animation: fadeUp 0.85s 0.28s ease both;
+      transition: transform 0.25s ease, box-shadow 0.25s ease;
+    }
+    .quick-capture::after {
+      content: "";
+      position: absolute;
+      left: 0; top: 0; bottom: 0;
+      width: 4px;
+      background: linear-gradient(180deg, var(--jade), var(--seal));
+    }
+    .quick-capture:active {
+      transform: scale(0.985);
+      box-shadow: 0 10px 24px rgba(18, 26, 36, 0.06);
+    }
+    .quick-capture .hint {
+      font-size: 1.15rem;
+      font-weight: 500;
+      color: var(--ink);
+    }
+    .quick-capture .sub {
+      margin-top: 6px;
+      font-size: 0.88rem;
+      color: var(--ink-soft);
+    }
+
+    .toolbar {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin: 28px 0 14px;
+      opacity: 0;
+      animation: fadeUp 0.7s 0.4s ease both;
+    }
+
+    .search-wrap {
+      flex: 1;
+      position: relative;
+    }
+    #search {
+      width: 100%;
+      border: 1px solid var(--line);
+      background: rgba(247, 249, 251, 0.75);
+      border-radius: 999px;
+      padding: 12px 16px 12px 40px;
+      font: inherit;
+      font-size: 0.95rem;
+      color: var(--ink);
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    #search:focus {
+      border-color: rgba(14, 124, 102, 0.45);
+      box-shadow: 0 0 0 3px rgba(14, 124, 102, 0.12);
+    }
+    .search-wrap::before {
+      content: "⌕";
+      position: absolute;
+      left: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--ink-soft);
+      font-size: 1.05rem;
+      pointer-events: none;
+    }
+
+    #count {
+      font-size: 0.8rem;
+      color: var(--ink-soft);
+      white-space: nowrap;
+    }
+
+    #empty {
+      padding: 36px 8px;
+      text-align: center;
+      color: var(--ink-soft);
+      font-size: 0.95rem;
+      line-height: 1.6;
+    }
+
+    #note-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .note {
+      background: rgba(247, 249, 251, 0.82);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 16px 16px 14px;
+      cursor: pointer;
+      transition: transform 0.2s ease, border-color 0.2s ease, background 0.2s ease;
+      animation: fadeUp 0.5s ease both;
+    }
+    .note:active { transform: scale(0.985); }
+    .note.pinned {
+      border-color: rgba(14, 124, 102, 0.28);
+      background: linear-gradient(135deg, rgba(14, 124, 102, 0.06), rgba(247, 249, 251, 0.9));
+    }
+    .note.focused {
+      border-color: var(--jade);
+      box-shadow: 0 0 0 3px rgba(14, 124, 102, 0.15);
+    }
+
+    .note-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 8px;
+    }
+    .note-meta time {
+      font-size: 0.75rem;
+      color: var(--ink-soft);
+      letter-spacing: 0.02em;
+    }
+    .note-actions { display: flex; gap: 4px; }
+    .icon-btn {
+      width: 32px;
+      height: 32px;
+      border: none;
+      background: transparent;
+      border-radius: 8px;
+      color: var(--ink-soft);
+      font-size: 0.95rem;
+      cursor: pointer;
+    }
+    .icon-btn:active { background: var(--mist-deep); }
+    .pin-btn { color: var(--jade); }
+    .del-btn:active { color: var(--seal); }
+
+    .note-text {
+      font-size: 1.02rem;
+      line-height: 1.65;
+      white-space: pre-wrap;
+      word-break: break-word;
+      display: -webkit-box;
+      -webkit-line-clamp: 5;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .note-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 10px;
+    }
+    .tag {
+      font-size: 0.75rem;
+      color: var(--jade-deep);
+      background: rgba(14, 124, 102, 0.1);
+      padding: 3px 8px;
+      border-radius: 999px;
+    }
+
+    /* FAB */
+    #fab {
+      position: fixed;
+      right: max(20px, env(safe-area-inset-right));
+      bottom: calc(24px + var(--safe-bottom));
+      z-index: 20;
+      width: 60px;
+      height: 60px;
+      border: none;
+      border-radius: 50%;
+      background: linear-gradient(145deg, var(--jade), var(--jade-deep));
+      color: #fff;
+      font-size: 1.8rem;
+      line-height: 1;
+      box-shadow: 0 12px 28px rgba(14, 124, 102, 0.35);
+      cursor: pointer;
+      transition: transform 0.2s ease;
+    }
+    #fab:active { transform: scale(0.92); }
+
+    /* Capture sheet */
+    #sheet {
+      position: fixed;
+      inset: 0;
+      z-index: 40;
+      background: rgba(18, 26, 36, 0.35);
+      backdrop-filter: blur(4px);
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.28s ease;
+    }
+    #sheet.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .sheet-panel {
+      width: 100%;
+      max-width: 560px;
+      max-height: min(92dvh, 720px);
+      background:
+        radial-gradient(80% 50% at 0% 0%, rgba(14, 124, 102, 0.08), transparent 55%),
+        var(--paper);
+      border-radius: 24px 24px 0 0;
+      padding: 18px 20px calc(20px + var(--safe-bottom));
+      transform: translateY(40px);
+      transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    #sheet.open .sheet-panel { transform: none; }
+
+    .sheet-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    #sheet-title {
+      font-family: var(--font-brand);
+      font-size: 1.8rem;
+      letter-spacing: 0.06em;
+    }
+    .sheet-actions {
+      display: flex;
+      gap: 8px;
+    }
+    .text-btn {
+      border: none;
+      background: transparent;
+      font: inherit;
+      font-size: 0.95rem;
+      color: var(--ink-soft);
+      padding: 8px 10px;
+      cursor: pointer;
+      border-radius: 8px;
+    }
+    .text-btn.primary {
+      color: var(--jade);
+      font-weight: 600;
+    }
+    .text-btn:active { background: var(--mist); }
+
+    #note-text {
+      width: 100%;
+      min-height: 180px;
+      flex: 1;
+      border: none;
+      resize: none;
+      background: transparent;
+      font: inherit;
+      font-size: 1.15rem;
+      line-height: 1.7;
+      color: var(--ink);
+      outline: none;
+    }
+    #note-text::placeholder { color: #9aa6b5; }
+
+    #note-tags {
+      width: 100%;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 12px 14px;
+      font: inherit;
+      font-size: 0.9rem;
+      background: rgba(233, 238, 243, 0.5);
+      outline: none;
+    }
+    #note-tags:focus {
+      border-color: rgba(14, 124, 102, 0.4);
+    }
+
+    .sheet-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    #voice-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      border: 1px solid var(--line);
+      background: var(--mist);
+      border-radius: 999px;
+      padding: 10px 16px;
+      font: inherit;
+      font-size: 0.9rem;
+      color: var(--ink-soft);
+      cursor: pointer;
+    }
+    #voice-btn.active {
+      background: rgba(184, 58, 42, 0.1);
+      border-color: rgba(184, 58, 42, 0.35);
+      color: var(--seal);
+      animation: pulse 1.4s ease infinite;
+    }
+    @keyframes pulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(184, 58, 42, 0.25); }
+      50% { box-shadow: 0 0 0 8px rgba(184, 58, 42, 0); }
+    }
+
+    #save-btn {
+      border: none;
+      border-radius: 999px;
+      padding: 12px 28px;
+      font: inherit;
+      font-weight: 600;
+      font-size: 0.98rem;
+      color: #fff;
+      background: linear-gradient(145deg, var(--jade), var(--jade-deep));
+      cursor: pointer;
+      box-shadow: 0 8px 20px rgba(14, 124, 102, 0.25);
+    }
+    #save-btn:active { transform: scale(0.97); }
+
+    #toast {
+      position: fixed;
+      left: 50%;
+      bottom: calc(100px + var(--safe-bottom));
+      transform: translateX(-50%) translateY(12px);
+      z-index: 50;
+      background: var(--ink);
+      color: #fff;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 0.88rem;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease, transform 0.25s ease;
+      white-space: nowrap;
+    }
+    #toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    body.sheet-open { overflow: hidden; }
+
+    /* Watch / small hardware */
+    @media (max-width: 280px), (max-height: 300px) {
+      .app { padding: 8px 8px 56px; }
+      .brand { font-size: 1.6rem; }
+      .tagline { font-size: 0.7rem; margin-top: 2px; }
+      .quick-capture { margin-top: 10px; padding: 10px 12px; border-radius: 10px; }
+      .quick-capture .hint { font-size: 0.8rem; }
+      .quick-capture .sub { display: none; }
+      .toolbar { margin: 10px 0 8px; }
+      #search { padding: 8px 10px 8px 28px; font-size: 0.7rem; }
+      #count { display: none; }
+      .note { padding: 8px; border-radius: 8px; }
+      .note-text { font-size: 0.72rem; line-height: 1.4; -webkit-line-clamp: 3; }
+      .note-meta time { font-size: 0.55rem; }
+      .icon-btn { width: 22px; height: 22px; font-size: 0.7rem; }
+      #fab { width: 40px; height: 40px; font-size: 1.2rem; right: 8px; bottom: 8px; }
+      .wear-btn { width: 28px; height: 28px; font-size: 0.65rem; }
+      .sheet-panel { padding: 10px; border-radius: 12px 12px 0 0; }
+      #sheet-title { font-size: 1.1rem; }
+      #note-text { min-height: 80px; font-size: 0.8rem; }
+      #voice-btn, #save-btn { padding: 6px 12px; font-size: 0.7rem; }
+      #toast { font-size: 0.65rem; bottom: 56px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="hero">
+      <div class="topbar">
+        <h1 class="brand">简记</h1>
+        <button type="button" class="wear-btn" id="wear-btn" aria-label="连接智能戒指/手杖" title="智能设备">◎</button>
+      </div>
+      <p class="tagline">灵感来了，马上记下</p>
+      <button type="button" class="quick-capture" id="quick-capture">
+        <div class="hint">捕捉一条灵感…</div>
+        <div class="sub">文字 · 语音 · 手杖轻敲</div>
+      </button>
+    </header>
+
+    <div class="toolbar">
+      <div class="search-wrap">
+        <input id="search" type="search" placeholder="搜索灵感或标签" enterkeyhint="search" autocomplete="off" />
+      </div>
+      <span id="count"></span>
+    </div>
+
+    <p id="empty" hidden></p>
+    <section id="note-list" aria-label="灵感列表"></section>
+  </div>
+
+  <button type="button" id="fab" aria-label="新建灵感">＋</button>
+
+  <div id="sheet" aria-hidden="true" role="dialog" aria-labelledby="sheet-title">
+    <div class="sheet-panel">
+      <div class="sheet-head">
+        <h2 id="sheet-title">捕捉灵感</h2>
+        <div class="sheet-actions">
+          <button type="button" class="text-btn" id="cancel-btn">取消</button>
+        </div>
+      </div>
+      <textarea id="note-text" placeholder="想到什么，写下来…" maxlength="4000"></textarea>
+      <input id="note-tags" type="text" placeholder="标签（空格分隔，可选）" maxlength="80" />
+      <div class="sheet-foot">
+        <button type="button" id="voice-btn" aria-pressed="false">语音输入</button>
+        <button type="button" id="save-btn">记下</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" role="status"></div>
+  <script src="./js/app.js"></script>
+</body>
+</html>

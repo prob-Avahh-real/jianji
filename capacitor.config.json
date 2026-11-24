@@ -1,0 +1,20 @@
+{
+  "appId": "com.skat.jianji",
+  "appName": "简记",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "https"
+  },
+  "ios": {
+    "contentInset": "automatic"
+  },
+  "android": {
+    "allowMixedContent": true
+  },
+  "plugins": {
+    "StatusBar": {
+      "style": "LIGHT",
+      "backgroundColor": "#f3f0ea"
+    }
+  }
+}
