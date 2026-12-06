@@ -13,17 +13,3 @@ ios/App/App/public/
 *.xcuserdata
 .idea/
 *.iml
-
-# Build, cache & secret exclusions
-.env
-.env.*
-!.env.example
-.npm-cache/
-.build/
-DerivedData/
-.gradle/
-__pycache__/
-.venv/
-*.apk
-*.aab
-*.ipa
